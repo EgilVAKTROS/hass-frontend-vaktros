@@ -6,6 +6,7 @@ import "../components/ha-icon-next";
 import "../components/ha-list";
 import "../components/ha-list-item";
 import type { AuthProvider } from "../data/auth";
+import "./ha-oauth-login";
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -22,28 +23,66 @@ export class HaPickAuthProvider extends LitElement {
 
   @property({ attribute: false }) public localize!: LocalizeFunc;
 
+  @property({ attribute: false }) public redirectUri?: string;
+
   protected render() {
+    const oauthProviders = this.authProviders.filter(
+      (provider) =>
+        provider.type === "oauth" ||
+        provider.id.includes("github") ||
+        provider.id.includes("google")
+    );
+    const regularProviders = this.authProviders.filter(
+      (provider) => !oauthProviders.includes(provider)
+    );
+
     return html`
-      <h3>
-        <span
-          >${this.localize("ui.panel.page-authorize.pick_auth_provider")}</span
-        >
-      </h3>
-      <ha-list>
-        ${this.authProviders.map(
-          (provider) => html`
-            <ha-list-item
-              hasMeta
-              role="button"
-              .auth_provider=${provider}
-              @click=${this._handlePick}
-            >
-              ${provider.name}
-              <ha-icon-next slot="meta"></ha-icon-next>
-            </ha-list-item>
+      ${oauthProviders.length > 0
+        ? html`
+            <div class="oauth-section">
+              <ha-oauth-login
+                .localize=${this.localize}
+                .redirectUri=${this.redirectUri}
+                @oauth-error=${this._handleOAuthError}
+              ></ha-oauth-login>
+              ${regularProviders.length > 0
+                ? html`
+                    <div class="divider">
+                      <span
+                        >${this.localize("ui.panel.page-authorize.or")}</span
+                      >
+                    </div>
+                  `
+                : ""}
+            </div>
           `
-        )}
-      </ha-list>
+        : ""}
+      ${regularProviders.length > 0
+        ? html`
+            <h3>
+              <span
+                >${this.localize(
+                  "ui.panel.page-authorize.pick_auth_provider"
+                )}</span
+              >
+            </h3>
+            <ha-list>
+              ${regularProviders.map(
+                (provider) => html`
+                  <ha-list-item
+                    hasMeta
+                    role="button"
+                    .auth_provider=${provider}
+                    @click=${this._handlePick}
+                  >
+                    ${provider.name}
+                    <ha-icon-next slot="meta"></ha-icon-next>
+                  </ha-list-item>
+                `
+              )}
+            </ha-list>
+          `
+        : ""}
     `;
   }
 
@@ -51,7 +90,49 @@ export class HaPickAuthProvider extends LitElement {
     fireEvent(this, "pick-auth-provider", ev.currentTarget.auth_provider);
   }
 
+  private _handleOAuthError(ev) {
+    const { provider, error } = ev.detail;
+    // Could fire an event to show error message to user
+    // For now, we handle the error silently or could add error display
+  }
+
   static styles = css`
+    .oauth-section {
+      margin-bottom: 24px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 24px 0;
+      text-align: center;
+    }
+
+    .divider:before,
+    .divider:after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--divider-color, #e0e0e0);
+    }
+
+    .divider:before {
+      margin-right: 16px;
+    }
+
+    .divider:after {
+      margin-left: 16px;
+    }
+
+    .divider span {
+      background: var(--card-background-color, white);
+      padding: 0 12px;
+      color: var(--secondary-text-color, #727272);
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
     h3 {
       margin: 0 -16px;
       position: relative;
@@ -80,6 +161,13 @@ export class HaPickAuthProvider extends LitElement {
     ha-list {
       margin: 16px -16px 0;
       --mdc-list-side-padding: 24px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .divider span {
+        background: var(--card-background-color, #1e1e1e);
+        color: var(--secondary-text-color, #9e9e9e);
+      }
     }
   `;
 }

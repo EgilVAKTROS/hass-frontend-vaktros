@@ -14,6 +14,7 @@ import type { PropertyValues } from "lit";
 import { css, ReactiveElement } from "lit";
 import { customElement, property, state } from "lit/decorators";
 import { fireEvent } from "../../common/dom/fire_event";
+import { debounce } from "../../common/util/debounce";
 import { formatDateTime } from "../../common/datetime/format_date_time";
 import {
   formatTimeWeekday,
@@ -659,9 +660,15 @@ export class HaMap extends ReactiveElement {
 
   private async _attachObserver(): Promise<void> {
     if (!this._resizeObserver) {
-      this._resizeObserver = new ResizeObserver(() => {
-        this.leafletMap?.invalidateSize({ debounceMoveend: true });
-      });
+      this._resizeObserver = new ResizeObserver(
+        debounce(
+          () => {
+            this.leafletMap?.invalidateSize({ debounceMoveend: true });
+          },
+          250,
+          false
+        )
+      );
     }
     this._resizeObserver.observe(this);
   }

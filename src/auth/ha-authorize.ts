@@ -192,6 +192,7 @@ export class HaAuthorize extends litLocalizeLiteMixin(LitElement) {
                     <ha-pick-auth-provider
                       .localize=${this.localize}
                       .clientId=${this.clientId}
+                      .redirectUri=${this.redirectUri}
                       .authProviders=${inactiveProviders!}
                       @pick-auth-provider=${this._handleAuthProviderPick}
                     ></ha-pick-auth-provider>
@@ -224,7 +225,9 @@ export class HaAuthorize extends litLocalizeLiteMixin(LitElement) {
     super.firstUpdated(changedProps);
 
     if (!this.redirectUri) {
-      this._error = "Invalid redirect URI";
+      // If no redirect URI is provided, redirect to the normal authentication page
+      // This handles the case where users access /auth/authorize directly
+      window.location.href = `${window.location.origin}/#/authenticate`;
       return;
     }
 

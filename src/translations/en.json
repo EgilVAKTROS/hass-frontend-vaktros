@@ -8395,6 +8395,11 @@
         "who_is_logging_in": "Who is logging in?",
         "other_options": "Other login options",
         "forgot_password": "Forgot password?",
+        "oauth": {
+          "github": "Continue with GitHub",
+          "google": "Continue with Google"
+        },
+        "or": "or",
         "form": {
           "working": "Please wait",
           "unknown_error": "Something went wrong",

@@ -30,6 +30,9 @@ const COMPONENTS = {
   my: () => import("../panels/my/ha-panel-my"),
   profile: () => import("../panels/profile/ha-panel-profile"),
   todo: () => import("../panels/todo/ha-panel-todo"),
+  authenticate: () => import("../panels/authenticate/ha-panel-authenticate"),
+  "oauth-callback": () =>
+    import("../panels/oauth-callback/ha-panel-oauth-callback"),
   "media-browser": () =>
     import("../panels/media-browser/ha-panel-media-browser"),
 };

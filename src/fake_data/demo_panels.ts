@@ -79,6 +79,20 @@ export const demoPanels: Panels = {
     config: null,
     url_path: "energy",
   },
+  authenticate: {
+    component_name: "authenticate",
+    icon: "hass:account",
+    title: "Authenticate",
+    config: null,
+    url_path: "authenticate",
+  },
+  "oauth-callback": {
+    component_name: "oauth-callback",
+    icon: "hass:account-check",
+    title: "OAuth Callback",
+    config: null,
+    url_path: "oauth-callback",
+  },
   // config: {
   //   component_name: "config",
   //   icon: "hass:cog",
